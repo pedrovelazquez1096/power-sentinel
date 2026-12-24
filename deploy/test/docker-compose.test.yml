@@ -1,0 +1,39 @@
+# Integration-test override (project name power-sentinel-test). Used by integration.sh:
+#   docker compose -p power-sentinel-test -f deploy/docker-compose.yml -f deploy/test/docker-compose.test.yml ...
+# Nothing is published on the LAN: the test's fake "compute"/"storage" UPSes go
+# OB LB, and real NUT clients or the real ESP32 must never reach this stack.
+# nut publishes no port (the script reads it with `compose exec`); the backend
+# is published on loopback port 18080 only.
+name: power-sentinel-test
+
+services:
+  # `environment` wins over a real deploy/.env (env_file); the values the test
+  # depends on are pinned here so a local .env can't change them.
+  backend:
+    ports: !override
+      - "127.0.0.1:18080:8080"
+    environment:
+      HTTP_PORT: "8080"
+      UPS_DIR: /var/run/ups-state
+      DRY_RUN_EMAIL: "true"
+      PUBLIC_URL: http://localhost:18080
+      OUTAGE_AFTER: 6s
+      SHUTDOWN_AFTER: 10s
+      STARTUP_GRACE: 120s
+      STORAGE_MAX_WAIT: 120s
+      STORAGE_MARGIN: 2s
+      STORAGE_WAITS_FOR: fake-proxmox:8006
+    depends_on:
+      - fake-proxmox
+
+  nut:
+    ports: !reset []
+    environment:
+      UPS_DIR: /var/run/ups-state
+      NUT_PASSWORD: test
+      BACKEND_STALE_AFTER: 10s
+
+  # Stands in for the Proxmox web UI; stopping it makes storage shut down.
+  fake-proxmox:
+    image: python:3.13-alpine
+    command: python -m http.server 8006

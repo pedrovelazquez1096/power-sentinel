@@ -1,0 +1,24 @@
+# Secrets: real env files stay local; only the examples are tracked.
+.env
+.env.*
+!.env.example
+!deploy/.env.example
+deploy/.env
+
+# Build output
+backend/bin/
+backend/sentinel
+backend/nut-supervisor
+.pio/
+*.bin
+*.elf
+
+# Local scratch
+.tmp-ups/
+.superpowers/
+
+# Editors, tools and OS files
+.claude/
+.vscode/
+.idea/
+.DS_Store

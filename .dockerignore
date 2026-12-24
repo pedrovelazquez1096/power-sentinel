@@ -1,0 +1,5 @@
+**/.pio
+.git
+deploy/.env
+docs
+.tmp-ups

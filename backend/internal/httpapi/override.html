@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Power monitor</title>
+<style>
+:root{--bg:#f6f7f9;--fg:#1c1e21;--card:#fff;--muted:#60646c;--accent:#1a6dd8;--line:#d9dce1;--warn:#fff3cd}
+@media (prefers-color-scheme:dark){:root{--bg:#121316;--fg:#e8e9eb;--card:#1c1e22;--muted:#9a9ea6;--accent:#5b9bf0;--line:#33363c;--warn:#4a3f12}}
+body{margin:0;padding:16px;background:var(--bg);color:var(--fg);font:16px/1.4 system-ui,sans-serif}
+main{max-width:30rem;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
+h1{font-size:1.3rem;margin:0 0 12px}
+dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 12px}
+dt{color:var(--muted)}dd{margin:0;text-align:right}
+.msg{background:var(--warn);border-radius:8px;padding:10px;margin-bottom:16px}
+form{margin:0 0 10px}
+button{width:100%;padding:14px;font-size:1rem;border:0;border-radius:10px;background:var(--accent);color:#fff}
+.msg p{margin:0}.msg p+p{margin-top:8px}
+.note{color:var(--muted);font-size:.9rem;margin:0 0 10px}
+</style>
+</head>
+<body>
+<main>
+{{if .Message}}<div class="msg" role="status">{{.Message}}</div>{{end}}
+<div class="card">
+<h1>Power monitor</h1>
+<dl>
+<dt>State</dt><dd>{{.State}}</dd>
+{{if .LastHB}}<dt>Last heartbeat</dt><dd>{{.LastHB}} ({{.HBAge}})</dd>{{else}}<dt>Last heartbeat</dt><dd>none yet</dd>{{end}}
+{{if .DeviceID}}<dt>Device</dt><dd>{{.DeviceID}}</dd>{{end}}
+{{if .OutageStart}}<dt>Outage started</dt><dd>{{.OutageStart}}</dd>{{end}}
+{{if .ShutdownAt}}<dt>Shutdown at</dt><dd>{{.ShutdownAt}}</dd>{{end}}
+{{if .StorageUntil}}<dt>Storage deadline</dt><dd>{{.StorageUntil}}</dd>{{end}}
+{{if .SnoozeUntil}}<dt>Snoozed until</dt><dd>{{.SnoozeUntil}}</dd>{{else if .UntilHB}}<dt>Snoozed until</dt><dd>the ESP32 is back</dd>{{end}}
+</dl>
+</div>
+<div class="card">
+{{if .InShutdown}}<div class="msg" role="note">{{if .StorageGone}}<p>The servers have already been told to shut down. Snoozing will not stop a shutdown in progress, but servers you power on afterwards will stay up.</p>{{else}}<p>Proxmox (and its VMs) have already been told to shut down; the NAS has not, and while snoozed it will not be. Snoozing will not stop Proxmox's shutdown, but servers you power on afterwards will stay up.</p>{{end}}<p>Only snooze if the power is really back: while snoozed nothing shuts down, so if the grid is still out the servers run until the backup battery dies.</p></div>{{end}}
+<form method="post" action="/api/override"><input type="hidden" name="action" value="snooze"><input type="hidden" name="duration" value="1h"><button>Snooze 1 h</button></form>
+<form method="post" action="/api/override"><input type="hidden" name="action" value="snooze"><input type="hidden" name="duration" value="4h"><button>Snooze 4 h</button></form>
+{{if .UntilHBOK}}<form method="post" action="/api/override"><input type="hidden" name="action" value="snooze"><input type="hidden" name="duration" value="until-heartbeat"><button>Snooze until the ESP32 is back</button></form>{{end}}
+{{if .Snoozed}}<p class="note">Resuming without heartbeats starts a new outage (servers shut down again after the shutdown delay).</p><form method="post" action="/api/override"><input type="hidden" name="action" value="resume"><button>Resume monitoring</button></form>{{end}}
+</div>
+</main>
+</body>
+</html>
