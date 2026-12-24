@@ -6,7 +6,7 @@ RUN go mod download
 COPY backend/ ./
 RUN CGO_ENABLED=0 go build -trimpath -o /out/nut-supervisor ./cmd/nut-supervisor
 
-FROM alpine:3.23
+FROM alpine:3.25
 RUN apk add --no-cache nut \
  && echo 'MODE=netserver' > /etc/nut/nut.conf
 COPY deploy/nut/upsd.conf /etc/nut/
