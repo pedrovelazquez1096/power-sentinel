@@ -6,7 +6,7 @@ RUN go mod download
 COPY backend/ ./
 RUN CGO_ENABLED=0 go build -trimpath -o /out/sentinel ./cmd/sentinel
 
-FROM alpine:3.23
+FROM alpine:3.25
 RUN apk add --no-cache ca-certificates
 COPY --from=build /out/sentinel /usr/local/bin/sentinel
 # Runs as root on purpose: simplest way to write the shared named volumes.
